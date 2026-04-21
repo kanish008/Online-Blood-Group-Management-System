@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blood Bank Pro</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(to right,#e3dddf,#df3042);
+}
+.container{
+    width:420px;
+    margin:30px auto;
+    padding:20px;
+    background:white;
+    border-radius:12px;
+}
+h2{text-align:center;color:#877476;}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+.valid{border:2px solid green;}
+.invalid{border:2px solid red;}
+
+.error{color:rgb(237, 29, 29);font-size:12px;}
+.success{color:green;text-align:center;}
+
+.strength{
+    height:5px;
+    background:#efe3e3;
+    margin-top:5px;
+}
+.strength div{
+    height:100%;
+    width:0%;
+}
+
+img{
+    width:80px;
+    margin-top:10px;
+    display:none;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#0d0d0d;
+    color:rgb(22, 22, 22);
+    border:none;
+}
+button:disabled{background:rgb(242, 14, 14);}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🩸 Blood Donor Pro</h2>
+
+<input id="name" placeholder="Name">
+<div class="error" id="e1"></div>
+
+<input id="age" placeholder="Age">
+<div class="error" id="e2"></div>
+
+<select id="gender">
+<option value="">Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<div class="error" id="e3"></div>
+
+<select id="blood">
+<option value="">Blood Group</option>
+<option>A+</option><option>B+</option><option>O+</option>
+<option>AB+</option><option>A-</option><option>B-</option>
+<option>O-</option><option>AB-</option>
+</select>
+<div class="error" id="e4"></div>
+
+<input id="phone" placeholder="Phone">
+<div class="error" id="e5"></div>
+
+<input id="email" placeholder="Email">
+<div class="error" id="e6"></div>
+
+<input type="password" id="pass" placeholder="Password">
+<div class="strength"><div id="bar"></div></div>
+<div class="error" id="e7"></div>
+
+<input type="password" id="cpass" placeholder="Confirm Password">
+<div class="error" id="e8"></div>
+
+<input type="date" id="date">
+<div class="error" id="e9"></div>
+
+<input type="file" id="file">
+<img id="preview">
+<div class="error" id="e10"></div>
+<div style="display:flex; gap:10px;">
+  <button id="btn" disabled onclick="submitForm()">Register</button>
+  <button type="button" onclick="resetForm()" style="background:gray;">Reset</button>
+</div>
+<div class="success" id="msg"></div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+const fields=["name","age","phone","email","pass","cpass","date"];
+fields.forEach(id=>$(id).addEventListener("input",validate));
+$("gender").onchange=validate;
+$("blood").onchange=validate;
+$("file").onchange=validate;
+
+function validate(){
+
+let valid=true;
+
+// NAME
+if(!/^[A-Za-z ]+$/.test($("name").value)){
+$("e1").innerText="Only alphabets";
+$("name").className="invalid"; valid=false;
+}else{$("e1").innerText="";$("name").className="valid";}
+
+// AGE
+let age=$("age").value;
+if(!/^\d+$/.test(age)||age<18||age>60){
+$("e2").innerText="18-60 only";
+$("age").className="invalid"; valid=false;
+}else{$("e2").innerText="";$("age").className="valid";}
+
+// GENDER
+if(!$("gender").value){$("e3").innerText="Select gender";valid=false;}
+else $("e3").innerText="";
+
+// BLOOD
+if(!$("blood").value){$("e4").innerText="Select blood";valid=false;}
+else $("e4").innerText="";
+
+// PHONE
+if(!/^\d{10}$/.test($("phone").value)){
+$("e5").innerText="10 digits";$("phone").className="invalid";valid=false;
+}else{$("e5").innerText="";$("phone").className="valid";}
+
+// EMAIL
+if(!/^[^ ]+@[^ ]+\.[a-z]{2,3}$/.test($("email").value)){
+$("e6").innerText="Invalid email";valid=false;
+}else $("e6").innerText="";
+
+// PASSWORD STRENGTH
+let p=$("pass").value;
+let s=0;
+if(p.length>=8)s++;
+if(/[A-Z]/.test(p))s++;
+if(/\d/.test(p))s++;
+if(/[!@#$%^&*]/.test(p))s++;
+
+let bar=$("bar");
+bar.style.width=(s*25)+"%";
+bar.style.background=["red","orange","blue","green"][s-1];
+
+if(s<4){$("e7").innerText="Weak password";valid=false;}
+else $("e7").innerText="Strong ✅";
+
+// CONFIRM PASSWORD
+if(p!==$("cpass").value){
+$("e8").innerText="Not match";valid=false;
+}else $("e8").innerText="";
+
+// DATE (90 days gap)
+let d=new Date($("date").value);
+let now=new Date();
+let diff=(now-d)/(1000*60*60*24);
+if(!d||diff<90){
+$("e9").innerText="Min 90 days gap";valid=false;
+}else $("e9").innerText="";
+
+// FILE + PREVIEW
+let f=$("file").files[0];
+if(!f){$("e10").innerText="Upload image";valid=false;}
+else if(!f.type.startsWith("image/")){
+$("e10").innerText="Only image";valid=false;
+}else{
+$("e10").innerText="";
+let reader=new FileReader();
+reader.onload=e=>{$("preview").src=e.target.result;$("preview").style.display="block";}
+reader.readAsDataURL(f);
+}
+
+// BUTTON ENABLE
+$("btn").disabled=!valid;
+}
+
+function submitForm(){
+$("msg").innerText="✅ Registration Successful!";
+}
+</script>
+
+</body>
+</html>

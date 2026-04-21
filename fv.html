@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Blood Bank Registration</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    font-family: Arial;
+    background: #f8f9fa;
+}
+.container {
+    width: 420px;
+    margin: 30px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+h2 {
+    text-align: center;
+    color: #dc3545;
+}
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+.error {
+    color: red;
+    font-size: 13px;
+}
+.success {
+    color: green;
+    text-align: center;
+}
+button {
+    width: 100%;
+    padding: 10px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Blood Donor Registration</h2>
+
+<form onsubmit="return validateForm()">
+
+<!-- Name -->
+<input type="text" id="name" placeholder="Full Name">
+<div class="error" id="nameError"></div>
+
+<!-- Age -->
+<input type="text" id="age" placeholder="Age">
+<div class="error" id="ageError"></div>
+
+<!-- Gender -->
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+<div class="error" id="genderError"></div>
+
+<!-- Blood Group -->
+<select id="blood">
+<option value="">Select Blood Group</option>
+<option>A+</option><option>B+</option><option>O+</option><option>AB+</option>
+<option>A-</option><option>B-</option><option>O-</option><option>AB-</option>
+</select>
+<div class="error" id="bloodError"></div>
+
+<!-- Phone -->
+<input type="text" id="phone" placeholder="Phone Number">
+<div class="error" id="phoneError"></div>
+
+<!-- Email -->
+<input type="text" id="email" placeholder="Email">
+<div class="error" id="emailError"></div>
+
+<!-- Password -->
+<input type="password" id="password" placeholder="Password">
+<div class="error" id="passError"></div>
+
+<!-- Confirm Password -->
+<input type="password" id="cpassword" placeholder="Confirm Password">
+<div class="error" id="cpassError"></div>
+
+<!-- Last Donation Date -->
+<input type="date" id="date">
+<div class="error" id="dateError"></div>
+
+<!-- File Upload -->
+<input type="file" id="file">
+<div class="error" id="fileError"></div>
+
+<button type="submit">Register</button>
+
+<div class="success" id="successMsg"></div>
+
+</form>
+</div>
+
+<script>
+function validateForm() {
+
+let name = document.getElementById("name").value.trim();
+let age = document.getElementById("age").value.trim();
+let gender = document.getElementById("gender").value;
+let blood = document.getElementById("blood").value;
+let phone = document.getElementById("phone").value.trim();
+let email = document.getElementById("email").value.trim();
+let password = document.getElementById("password").value;
+let cpassword = document.getElementById("cpassword").value;
+let date = document.getElementById("date").value;
+let file = document.getElementById("file").files[0];
+
+// Regex
+let nameRegex = /^[A-Za-z ]+$/;
+let phoneRegex = /^[0-9]{10}$/;
+let emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let passRegex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+// Clear errors
+document.querySelectorAll(".error").forEach(e => e.innerHTML = "");
+document.getElementById("successMsg").innerHTML = "";
+
+let valid = true;
+
+// Name
+if (!name) {
+    nameError.innerHTML = "Name required";
+    valid = false;
+} else if (!nameRegex.test(name)) {
+    nameError.innerHTML = "Only alphabets allowed";
+    valid = false;
+}
+
+// Age
+if (!age) {
+    ageError.innerHTML = "Age required";
+    valid = false;
+} else if (!/^\d+$/.test(age) || age < 18 || age > 60) {
+    ageError.innerHTML = "Age must be 18-60";
+    valid = false;
+}
+
+// Gender
+if (!gender) {
+    genderError.innerHTML = "Select gender";
+    valid = false;
+}
+
+// Blood
+if (!blood) {
+    bloodError.innerHTML = "Select blood group";
+    valid = false;
+}
+
+// Phone
+if (!phoneRegex.test(phone)) {
+    phoneError.innerHTML = "Enter valid 10 digit number";
+    valid = false;
+}
+
+// Email
+if (!emailRegex.test(email)) {
+    emailError.innerHTML = "Invalid email";
+    valid = false;
+}
+
+// Password
+if (!passRegex.test(password)) {
+    passError.innerHTML = "Min 8 chars, 1 uppercase, 1 number, 1 special char";
+    valid = false;
+}
+
+// Confirm Password
+if (password !== cpassword) {
+    cpassError.innerHTML = "Passwords do not match";
+    valid = false;
+}
+
+// Date
+if (!date) {
+    dateError.innerHTML = "Select date";
+    valid = false;
+}
+
+// File
+if (!file) {
+    fileError.innerHTML = "Upload file";
+    valid = false;
+} else if (!file.type.startsWith("image/")) {
+    fileError.innerHTML = "Only image allowed";
+    valid = false;
+}
+
+// Success
+if (valid) {
+    successMsg.innerHTML = "Registration Successful!";
+    return false;
+}
+
+return false;
+}
+</script>
+
+</body>
+</html>
